@@ -268,7 +268,8 @@ tr:hover td{background:rgba(76,201,240,.04)}
       <div id="h_steel_inputs">
         <label>H形鋼規格</label>
         <select id="h_size" onchange="updatePileProps()">
-          <optgroup label="── ワイドフランジ（HW）──">
+          <optgroup label="── 広幅（HW）──">
+            <option value="175x175x7.5x11">HW-175×175×7.5×11</option>
             <option value="200x200x8x12">HW-200×200×8×12</option>
             <option value="250x250x9x14">HW-250×250×9×14</option>
             <option value="300x300x10x15">HW-300×300×10×15</option>
@@ -277,7 +278,18 @@ tr:hover td{background:rgba(76,201,240,.04)}
             <option value="414x405x18x28">HW-414×405×18×28</option>
             <option value="458x417x30x50">HW-458×417×30×50</option>
           </optgroup>
-          <optgroup label="── ナロー（H形鋼）──">
+          <optgroup label="── 中幅（HM）──">
+            <option value="150x100x6x9">H-150×100×6×9</option>
+            <option value="200x150x6x9">H-200×150×6×9</option>
+            <option value="244x175x7x11">H-244×175×7×11</option>
+            <option value="294x200x8x12">H-294×200×8×12</option>
+            <option value="340x250x9x14">H-340×250×9×14</option>
+            <option value="390x300x10x16">H-390×300×10×16</option>
+            <option value="440x300x11x18">H-440×300×11×18</option>
+            <option value="482x300x11x15">H-482×300×11×15</option>
+            <option value="588x300x12x20">H-588×300×12×20</option>
+          </optgroup>
+          <optgroup label="── 細幅（HN）──">
             <option value="100x50x5x7">H-100×50×5×7</option>
             <option value="100x100x6x8">H-100×100×6×8</option>
             <option value="125x60x6x8">H-125×60×6×8</option>
@@ -307,11 +319,28 @@ tr:hover td{background:rgba(76,201,240,.04)}
           <input type="number" id="Z_val" value="2310" step="10" inputmode="numeric"></div>
       </div>
       <div class="r2">
+        <div><label>鋼種</label>
+          <select id="steel_grade" onchange="setFbFromGrade()">
+            <option value="">任意（手入力）</option>
+            <option value="235">SS400 / SM400（F=235）</option>
+            <option value="275">SS490（F=275）</option>
+            <option value="325">SM490 / SM490Y（F=325）</option>
+            <option value="375">SS540 / SM520（F=375）</option>
+          </select></div>
+        <div><label>許容応力度の基準</label>
+          <select id="fb_basis" onchange="setFbFromGrade()">
+            <option value="1.0" selected>仮設・短期（=F）</option>
+            <option value="0.81">仮設・中期（≒F×0.8）</option>
+            <option value="0.667">常時・長期（=2F/3）</option>
+          </select></div>
+      </div>
+      <div class="r2">
         <div><label>許容曲げ応力度 fb <span class="unit">N/mm²</span></label>
           <input type="number" id="fb" value="190" step="5" inputmode="numeric"></div>
         <div><label>ヤング係数 E <span class="unit">kN/cm²</span></label>
           <input type="number" id="E_val" value="20500" step="100" inputmode="numeric"></div>
       </div>
+      <div class="hint" style="font-size:0.72rem;opacity:0.75;margin-top:2px">鋼種を選ぶと fb を自動設定。仮設材は短期相当(=基準強度F)が標準だが、発注機関により中期(≒190)等もあるため基準を選択可。せん断許容は概ね fb/√3。</div>
     </div>
   </div>
 
@@ -381,6 +410,40 @@ tr:hover td{background:rgba(76,201,240,.04)}
         <div><label>許容圧縮応力度 fa <span class="unit">N/mm²</span></label>
           <input type="number" id="fa_strut" value="160" step="5" inputmode="numeric"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- 土留め板 -->
+  <div>
+    <div class="ah" onclick="toggleAcc(this)"><h3>🪵 土留め板</h3><span class="aarr">▼</span></div>
+    <div class="ab">
+      <label>材質</label>
+      <select id="lag_mat" onchange="setLagMat()">
+        <option value="13.5,1.05">木矢板（米松）σwa=13.5 τwa=1.05</option>
+        <option value="9.0,0.75">木矢板（松）σwa=9.0 τwa=0.75</option>
+        <option value="7.5,0.6">木矢板（杉）σwa=7.5 τwa=0.6</option>
+        <option value="210,120">軽量鋼矢板（SS400）σwa=210 τwa=120</option>
+      </select>
+      <div class="r2" style="margin-top:6px">
+        <div><label>許容曲げ σwa <span class="unit">N/mm²</span></label>
+          <input type="number" id="lag_sa" value="13.5" step="0.5" inputmode="decimal"></div>
+        <div><label>許容せん断 τwa <span class="unit">N/mm²</span></label>
+          <input type="number" id="lag_ta" value="1.05" step="0.05" inputmode="decimal"></div>
+      </div>
+      <label>最小板厚 <span class="unit">mm</span></label>
+      <input type="number" id="lag_tmin" value="30" step="5" min="0" inputmode="numeric">
+      <div class="hint" style="font-size:0.72rem;opacity:0.75;margin-top:4px">単純梁 Mw=w·lp²/8、t=√(6Mw/(b·σwa))。w=掘削底面の側圧、設計スパン=親杭間隔 lp。結果は「支保工」タブに表示。</div>
+    </div>
+  </div>
+
+  <!-- 断面比較 -->
+  <div>
+    <div class="ah" onclick="toggleAcc(this)"><h3>🔬 断面比較</h3><span class="aarr">▼</span></div>
+    <div class="ab">
+      <div id="cmp-list"></div>
+      <button class="addl" onclick="addCompare()">＋ 候補を追加</button>
+      <button class="cbtn" style="margin-top:6px" onclick="runCompare()">🔬 比較計算</button>
+      <div class="hint" style="font-size:0.72rem;opacity:0.75;margin-top:4px">親杭サイズ・間隔の候補を並べ、現在の地盤・掘削条件・手法で一括計算。結果は「比較」タブに一覧表示します。</div>
     </div>
   </div>
 
@@ -486,6 +549,11 @@ tr:hover td{background:rgba(76,201,240,.04)}
       <button class="exbtn" onclick="exportCSV()">📄 CSV</button>
       <button class="exbtn" onclick="window.print()">🖨 印刷</button>
     </div>
+    <div class="exrow">
+      <button class="exbtn" onclick="savePreset()">💾 条件を保存</button>
+      <button class="exbtn" onclick="document.getElementById('preset_file').click()">📂 条件を読込</button>
+      <input type="file" id="preset_file" accept=".json" style="display:none" onchange="loadPreset(this.files[0])">
+    </div>
   </div>
 </div>
 
@@ -500,6 +568,7 @@ tr:hover td{background:rgba(76,201,240,.04)}
       <button class="rtab" onclick="switchRTab(2)">🔒 底面安定</button>
       <button class="rtab" onclick="switchRTab(3)">🔧 支保工</button>
       <button class="rtab" onclick="switchRTab(4)">📄 詳細表</button>
+      <button class="rtab" onclick="switchRTab(5)">🔬 比較</button>
     </div>
 
     <!-- Tab 0: Summary -->
@@ -542,6 +611,12 @@ tr:hover td{background:rgba(76,201,240,.04)}
           <tbody id="detail-tbody"></tbody>
         </table>
       </div>
+    </div>
+
+    <!-- Tab 5: 断面比較 -->
+    <div class="rpanel" id="tab5">
+      <div class="shd" style="margin-top:4px">断面比較（現在の地盤・掘削・手法で一括計算）</div>
+      <div id="compare-results"><div class="sbar info" style="margin-top:10px">左の「🔬 断面比較」で候補を追加して「比較計算」を押してください。</div></div>
     </div>
   </div>
 </div>
@@ -590,6 +665,18 @@ const HSTEEL = {
   '500x200x10x16':{I:47800,Z:1910,A:114.2,label:'H-500×200×10×16'},
   '600x200x11x17':{I:75600,Z:2520,A:134.4,label:'H-600×200×11×17'},
   '700x300x13x24':{I:201000,Z:5760,A:235.5,label:'H-700×300×13×24'},
+  // 広幅(追加)
+  '175x175x7.5x11':{I:2880,Z:330,A:51.21,label:'HW-175×175×7.5×11'},
+  // 中幅シリーズ
+  '150x100x6x9':  {I:1020,Z:138,A:26.84,label:'H-150×100×6×9'},
+  '200x150x6x9':  {I:2690,Z:277,A:39.01,label:'H-200×150×6×9'},
+  '244x175x7x11': {I:6120,Z:502,A:56.24,label:'H-244×175×7×11'},
+  '294x200x8x12': {I:11300,Z:771,A:72.38,label:'H-294×200×8×12'},
+  '340x250x9x14': {I:21700,Z:1280,A:101.5,label:'H-340×250×9×14'},
+  '390x300x10x16':{I:38700,Z:1980,A:136.0,label:'H-390×300×10×16'},
+  '440x300x11x18':{I:56100,Z:2550,A:157.4,label:'H-440×300×11×18'},
+  '482x300x11x15':{I:71000,Z:2910,A:163.5,label:'H-482×300×11×15'},
+  '588x300x12x20':{I:118000,Z:4020,A:192.5,label:'H-588×300×12×20'},
 };
 
 const gamma_w = 9.81;
@@ -606,6 +693,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   updatePileProps();
   updateWalingProps();
   updateStrutProps();
+  renderCompare();
 });
 
 // ============================================================
@@ -777,6 +865,111 @@ function updatePileProps(){
   document.getElementById('Z_val').value=d.Z;
   // 規格キー 'AxBxtwxtf' の B(フランジ幅,mm) を自動セット
   if(bf){const parts=s.split('x'); if(parts[1])bf.value=parts[1];}
+}
+function setFbFromGrade(){
+  const F=+document.getElementById('steel_grade').value;
+  if(!F)return; // 任意
+  const basis=+document.getElementById('fb_basis').value;
+  const fb=Math.round(F*basis/5)*5;
+  document.getElementById('fb').value=fb;
+  const fbw=document.getElementById('fb_w'); if(fbw)fbw.value=fb;
+  setStatus('鋼種F='+F+' → 許容曲げ応力度 fb='+fb+' N/mm² に設定','ok');
+}
+// ===== 断面比較 =====
+let compareList=[{size:'250x125x6x9',lp:1.2},{size:'300x150x6.5x9',lp:1.2}];
+function steelOptions(sel){return Object.keys(HSTEEL).map(k=>`<option value="${k}" ${k===sel?'selected':''}>${HSTEEL[k].label}</option>`).join('');}
+function addCompare(){compareList.push({size:'300x150x6.5x9',lp:+document.getElementById('l_pile').value||1.2});renderCompare();}
+function removeCompare(i){compareList.splice(i,1);renderCompare();}
+function renderCompare(){
+  const el=document.getElementById('cmp-list');if(!el)return;el.innerHTML='';
+  compareList.forEach((c,i)=>{
+    const d=document.createElement('div');d.className='lcard';d.style.padding='6px';
+    d.innerHTML=`<div class="r2" style="align-items:end">
+      <div><label>親杭</label><select onchange="compareList[${i}].size=this.value">${steelOptions(c.size)}</select></div>
+      <div style="display:flex;gap:4px;align-items:end">
+        <div style="flex:1"><label>間隔 m</label><input type="number" value="${c.lp}" step="0.1" min="0.5" oninput="compareList[${i}].lp=+this.value"></div>
+        <button class="ldel" onclick="removeCompare(${i})">×</button></div>
+    </div>`;
+    el.appendChild(d);
+  });
+}
+function runCompare(){
+  const set=(id,v)=>{document.getElementById(id).value=v;};
+  const orig={size:document.getElementById('h_size').value,lp:document.getElementById('l_pile').value,ptype:document.getElementById('pile_type').value};
+  set('pile_type','H');updatePileInputs();
+  const rows=[];
+  compareList.forEach(c=>{
+    set('h_size',c.size);set('l_pile',c.lp);updatePileProps();
+    try{calculate();const r=lastResult;
+      rows.push({label:HSTEEL[c.size].label,lp:c.lp,Z:r.Z_cm3,M:r.Mmax_pile,sigb:r.sig_b,ratio:r.ratio,D:r.D,
+        disp:r.maxDisp!=null?r.maxDisp*1000:null,ok:r.ratio<=1});
+    }catch(e){rows.push({label:HSTEEL[c.size].label,lp:c.lp,err:1});}
+  });
+  // 復元して通常計算
+  set('h_size',orig.size);set('l_pile',orig.lp);set('pile_type',orig.ptype);updatePileInputs();updatePileProps();calculate();
+  // 表描画
+  let html=`<div class="rtable"><table><thead><tr><th>親杭</th><th>間隔 m</th><th>Z cm³</th><th>最大M kN·m/本</th><th>σb N/mm²</th><th>σb/fb</th><th>必要根入れ m</th>${rows.some(r=>r.disp!=null)?'<th>変位 mm</th>':''}<th>判定</th></tr></thead><tbody>`;
+  rows.forEach(r=>{
+    if(r.err){html+=`<tr><td>${r.label}</td><td>${r.lp}</td><td colspan="7">計算エラー</td></tr>`;return;}
+    const cls=r.ratio<=0.8?'':r.ratio<=1?'':'style="color:#e66"';
+    html+=`<tr ${cls}><td>${r.label}</td><td>${r.lp}</td><td>${r.Z}</td><td>${r.M.toFixed(2)}</td><td>${r.sigb.toFixed(1)}</td><td>${r.ratio.toFixed(3)}</td><td>${r.D.toFixed(2)}</td>${rows.some(x=>x.disp!=null)?`<td>${r.disp!=null?r.disp.toFixed(1):'-'}</td>`:''}<td>${r.ok?'✅ OK':'❌ NG'}</td></tr>`;
+  });
+  html+=`</tbody></table><div class="hint" style="font-size:0.72rem;opacity:0.7;margin-top:6px">σb/fb が小さいほど余裕。OKの中で最も経済的（軽い/小さい断面）を選ぶ目安に。</div></div>`;
+  document.getElementById('compare-results').innerHTML=html;
+  switchRTab(5);
+}
+// ===== 条件プリセット 保存/読込 =====
+function collectState(){
+  const inp={};
+  document.querySelectorAll('.app input[id], .app select[id]').forEach(e=>{
+    if(e.type==='file')return;
+    inp[e.id]=e.type==='checkbox'?e.checked:e.value;
+  });
+  return {v:1, method, layers, stages, inputs:inp};
+}
+function savePreset(){
+  const st=collectState();
+  const name=(document.getElementById('proj_name').value||'土留め条件').replace(/[\\/:*?"<>|]/g,'_');
+  const blob=new Blob([JSON.stringify(st,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.json';a.click();
+  setStatus('条件を保存しました: '+a.download,'ok');
+}
+function loadPreset(file){
+  if(!file)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const st=JSON.parse(r.result);
+      if(st.inputs)Object.entries(st.inputs).forEach(([id,val])=>{const e=document.getElementById(id);if(!e)return;if(e.type==='checkbox')e.checked=val;else e.value=val;});
+      if(st.layers){layers=st.layers;renderLayers();}
+      if(st.stages){stages=st.stages;renderStages();}
+      if(st.method){switchMethod(st.method);}
+      updatePileInputs();
+      setStatus('条件を読込みました: '+file.name,'ok');
+    }catch(e){setStatus('読込エラー: '+e.message,'err');}
+  };
+  r.readAsText(file);
+}
+function setLagMat(){
+  const v=document.getElementById('lag_mat').value.split(',');
+  document.getElementById('lag_sa').value=v[0];
+  document.getElementById('lag_ta').value=v[1];
+}
+// 土留め板 必要板厚（単純梁, w=掘削底面側圧, スパン=親杭間隔lp）
+function calcLagging(final,lp){
+  const sa=+document.getElementById('lag_sa').value;   // N/mm²
+  const ta=+document.getElementById('lag_ta').value;
+  const tmin=+document.getElementById('lag_tmin').value;
+  // 掘削底面(z≒H)直上の主働側圧 w (kN/m²)
+  const H=final.H;
+  let w=0; final.depths.forEach((z,i)=>{ if(z<=H) w=final.pa[i]; });
+  const b=1000; // mm 単位幅
+  const Mw=w*lp*lp/8;                 // kN·m/m
+  const t1=Math.sqrt(6*Mw*1e6/(b*sa));// mm 曲げ
+  const Qw=w*lp/2;                    // kN/m
+  const t2=Qw*1e3/(b*ta);            // mm せん断 τ=Q/(b·t)
+  const t=Math.max(t1,t2,tmin);
+  return{w,Mw,Qw,t1,t2,tmin,t,sa,ta,decided:Math.ceil(t)};
 }
 function updateWalingProps(){
   const s=document.getElementById('w_size').value;
@@ -1268,10 +1461,11 @@ function calculate(){
 
     // Waling/strut
     const support=calcWalingStrut(stageResults);
+    const lagging=calcLagging(final,lp);
 
     lastResult={
       method,H,B,hw,D,Mmax:Mmax_all,Qmax:Qmax_all,Mmax_pile,Qmax_pile,lp,sig_b,ratio,Z_req,Z_cm3,fb,
-      stageResults,final,heaving,boiling,baseheave,support,
+      stageResults,final,heaving,boiling,baseheave,support,lagging,
       maxDisp:final.maxDisp,dispAllow:+document.getElementById('disp_allow').value
     };
 
@@ -1289,7 +1483,7 @@ function displayAll(r){
   displaySummary(r);
   displayStages(r.stageResults);
   displayStability(r.heaving,r.boiling,r.baseheave);
-  displaySupport(r.support);
+  displaySupport(r.support,r.lagging);
   displayTable(r.final);
   drawCharts(r.final);
 }
@@ -1397,13 +1591,20 @@ Fs = Nc·cu/q₀ = ${bh.Fs.toFixed(2)}</div>`;
   el.appendChild(bhDiv);
 }
 
-function displaySupport(sup){
+function displaySupport(sup,lag){
   const el=document.getElementById('support-results');
+  let html='';
+  if(lag){
+    const okd=lag.decided<=lag.tmin?'(最小板厚で決定)':'';
+    html+=`<div class="rtable"><h4>土留め板 必要板厚（単純梁, スパン=親杭間隔, 側圧 w=${lag.w.toFixed(1)} kN/m²）</h4>
+    <table><thead><tr><th>曲げ t1 mm</th><th>せん断 t2 mm</th><th>最小 mm</th><th>決定板厚 mm</th><th>Mw kN·m/m</th></tr></thead>
+    <tbody><tr><td>${lag.t1.toFixed(1)}</td><td>${lag.t2.toFixed(1)}</td><td>${lag.tmin}</td><td><b>${lag.decided}</b> ${okd}</td><td>${lag.Mw.toFixed(2)}</td></tr></tbody></table></div>`;
+  }
   if(sup.rows.length===0){
-    el.innerHTML='<div class="sbar info" style="margin-top:10px">切ばりが設定されていません。施工ステージで「切ばりを設置」にチェックしてください。</div>';
+    el.innerHTML=html+'<div class="sbar info" style="margin-top:10px">切ばりは未設定です（自立式）。施工ステージで「切ばりを設置」にすると腹起し・切ばりも計算します。</div>';
     return;
   }
-  let html=`<div class="rtable"><h4>腹起しの計算（切ばり水平支点間距離 ${sup.ls_h}m）</h4>
+  html+=`<div class="rtable" style="margin-top:12px"><h4>腹起しの計算（切ばり水平支点間距離 ${sup.ls_h}m）</h4>
   <table><thead><tr><th>ｽﾃｰｼﾞ</th><th>位置 m</th><th>支保反力 kN/m</th><th>M kN·m</th><th>σ N/mm²</th><th>fb N/mm²</th><th>判定</th></tr></thead><tbody>`;
   sup.rows.forEach(r=>{
     html+=`<tr><td>St.${r.stage}</td><td>${r.pos}</td><td>${r.R}</td><td>${r.Mw}</td>
